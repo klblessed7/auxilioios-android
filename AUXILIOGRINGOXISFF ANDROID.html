@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AUXÍLIO GRINGOXIS (ANDROID) - FIRE EDITION</title>
+<style>
+/* ANIMAÇÃO DE FUNDO PEGANDO FOGO */
+@keyframes fireBackground {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  /* Gradiente animado estilo chamas */
+  background: linear-gradient(270deg, #000000, #440000, #ff4500, #ff0000);
+  background-size: 800% 800%;
+  animation: fireBackground 10s ease infinite;
+  color: #FF2222;
+  font-family: monospace;
+  text-transform: uppercase;
+  overflow-x: hidden;
+}
+
+h1 {
+    text-align: center;
+    text-shadow: 0 0 15px #FF4500, 0 0 25px #FF0000;
+    color: #FFF;
+    font-size: 1.5rem;
+}
+
+.panel, #loginPanel {
+  padding: 20px;
+  border: 2px solid #FF4500;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.92); /* Fundo sólido para garantir leitura */
+  box-shadow: 0 0 20px rgba(255, 69, 0, 0.6);
+  max-width: 450px;
+  margin: 20px auto;
+}
+
+.panel { display: none; }
+
+#loginPanel { margin-top: 100px; text-align: center; }
+
+input[type="text"], input[type="password"], select {
+  width: calc(100% - 22px);
+  padding: 12px;
+  margin-top: 10px;
+  background: #1a0000;
+  color: #FF4500;
+  border: 1px solid #FF4500;
+  border-radius: 5px;
+  font-family: monospace;
+  outline: none;
+}
+
+label { display: block; margin-top: 15px; font-weight: bold; color: #FFD700; font-size: 14px; }
+
+input[type=range] {
+    width: 100%;
+    accent-color: #FF4500;
+    margin-top: 5px;
+}
+
+.value { font-size: 12px; color: #FFA500; margin-bottom: 5px; }
+
+.button {
+  display: block;
+  margin-top: 15px;
+  padding: 14px;
+  background: linear-gradient(to bottom, #FF4500, #FF0000);
+  color: #fff;
+  text-align: center;
+  font-weight: bold;
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  text-shadow: 1px 1px 2px #000;
+}
+
+.button:active { transform: scale(0.97); }
+
+#status {
+  margin-top: 15px;
+  padding: 10px;
+  background: rgba(255, 69, 0, 0.2);
+  border: 1px solid #FF4500;
+  text-align: center;
+  font-size: 11px;
+  display: none;
+}
+
+#progressBarContainer {
+  margin-top: 15px;
+  width: 100%;
+  background-color: #220000;
+  border: 1px solid #FF4500;
+  border-radius: 8px;
+  height: 20px;
+  display: none;
+}
+
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #FFD700, #FF4500);
+  text-align: center;
+  line-height: 20px;
+  color: #000;
+  font-weight: bold;
+  border-radius: 8px;
+}
+
+canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: -1;
+  opacity: 0.35;
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<h1>AUXÍLIO GRINGOXIS (ANDROID)</h1>
+
+<div id="loginPanel">
+  <h2>ACESSO RESTRITO</h2>
+  <input type="text" id="loginUsername" placeholder="USUÁRIO">
+  <input type="password" id="loginPassword" placeholder="SENHA">
+  <a href="#" class="button" onclick="handleLogin()">ENTRAR NO SISTEMA</a>
+  <div id="loginStatus" style="margin-top: 10px; font-weight: bold;"></div>
+</div>
+
+<div class="panel" id="mainPanel">
+  <label>SENSIBILIDADE MIRA</label>
+  <input type="range" min="0" max="10" value="0" oninput="this.nextElementSibling.innerText='VALOR: '+this.value">
+  <div class="value">VALOR: 0</div>
+
+  <label>PRECISION (ESTABILIDADE TOTAL)</label>
+  <input type="range" min="0" max="10" value="0" oninput="this.nextElementSibling.innerText='VALOR: '+this.value">
+  <div class="value">VALOR: 0</div>
+
+  <label>0 DELAY NO TOQUE</label>
+  <input type="range" min="0" max="10" value="0" oninput="this.nextElementSibling.innerText='VALOR: '+this.value">
+  <div class="value">VALOR: 0</div>
+
+  <label>ESTABILIZAR MIRA</label>
+  <input type="range" min="0" max="10" value="0" oninput="this.nextElementSibling.innerText='VALOR: '+this.value">
+  <div class="value">VALOR: 0</div>
+  
+  <div style="margin-top:15px; border-top: 1px solid #FF4500; padding-top:10px;">
+    <label>MIRA FIXA EM:</label>
+    <select id="target-select">
+        <option value="CABECA">CABEÇA (HS)</option>
+        <option value="PESCOCO">PESCOÇO</option>
+        <option value="PEITO" selected>PEITO</option>
+    </select>
+  </div>
+  
+  <div style="margin-top:15px;">
+    <label>MODELO DO APARELHO:</label>
+    <select id="celular-select">
+        <option value="SAMSUNG">SAMSUNG</option>
+        <option value="XIAOMI">XIAOMI</option>
+        <option value="MOTOROLA">MOTOROLA</option>
+        <option value="POCO">POCO / REDMI</option>
+        <option value="OUTRO" selected>OUTROS ANDROID</option>
+    </select>
+  </div>
+  
+  <a href="#" class="button" onclick="ativarOtimizacao()">OTIMIZAR AGORA</a>
+  <a href="#" class="button" onclick="abrirFreeFire()">ABRIR FREE FIRE</a>
+  
+  <div id="status"></div>
+  <div id="progressBarContainer">
+    <div id="progressBar">0%</div>
+  </div>
+</div>
+
+<script>
+// CONFIGURAÇÕES DE LOGIN - SENHA ATUALIZADA PARA 10
+const CORRECT_USERNAME = "gringoxisff";
+const CORRECT_PASSWORD = "10"; 
+
+function mostrarStatus(message) {
+  const statusBox = document.getElementById("status");
+  statusBox.innerText = message;
+  statusBox.style.display = "block";
+  setTimeout(() => { statusBox.style.display = "none"; }, 3000);
+}
+
+function handleLogin() {
+    const user = document.getElementById("loginUsername").value;
+    const pass = document.getElementById("loginPassword").value;
+    const stat = document.getElementById("loginStatus");
+
+    if (user === CORRECT_USERNAME && pass === CORRECT_PASSWORD) {
+        stat.innerText = "SISTEMA LIBERADO!";
+        stat.style.color = "#00FF00";
+        setTimeout(() => {
+            document.getElementById("loginPanel").style.display = "none";
+            document.getElementById("mainPanel").style.display = "block";
+            stat.innerText = "";
+        }, 1200);
+    } else {
+        stat.innerText = "ACESSO NEGADO: SENHA INCORRETA.";
+        stat.style.color = "#FF2222";
+    }
+}
+
+function ativarOtimizacao(){
+  const pBarContainer = document.getElementById("progressBarContainer");
+  const pBar = document.getElementById("progressBar");
+  pBarContainer.style.display = "block";
+  let p = 0;
+  mostrarStatus("LIMPANDO CACHE E OTIMIZANDO SENSORES...");
+
+  const inv = setInterval(() => {
+    p += 2;
+    if (p > 100) p = 100;
+    pBar.style.width = p + "%";
+    pBar.innerText = p + "%";
+    if (p >= 100) {
+      clearInterval(inv);
+      mostrarStatus("SISTEMA OTIMIZADO COM SUCESSO!");
+      setTimeout(() => { pBarContainer.style.display = "none"; }, 2000);
+    }
+  }, 40);
+}
+
+function abrirFreeFire() {
+  window.location.href = 'freefire://';
+  mostrarStatus("INICIANDO GARENA FREE FIRE...");
+}
+
+// EFEITO MATRIX RAIN COM CORES DE BRASA
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+const letters = "0123456789ABCDEF";
+const fontSize = 16;
+const columns = canvas.width/fontSize;
+const drops = [];
+for(let x=0; x<columns; x++) drops[x] = 1;
+
+function draw() {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  ctx.fillStyle = "#FF4500"; 
+  ctx.font = fontSize + "px monospace";
+  
+  for(let i=0; i<drops.length; i++) {
+    const text = letters.charAt(Math.floor(Math.random()*letters.length));
+    ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+    if(drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+setInterval(draw, 33);
+
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
